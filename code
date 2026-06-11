@@ -1,0 +1,50 @@
+import xgboost as xgb
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.metrics import classification_report, confusion_matrix
+from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.svm import SVC
+
+# Prepare models
+models = []
+models.append(('Linear Regression', LogisticRegression(solver='liblinear')))
+models.append(('KNN', KNeighborsClassifier()))
+models.append(('Decision Tree', DecisionTreeClassifier()))
+models.append(('Support Vector Machine', SVC()))
+
+
+# Evaluate each model in turn
+results = []
+names = []
+
+for name, model in models:
+    # Train the model
+    model.fit(X_train, y_train)
+
+    # Predict on the test set
+    y_pred = model.predict(X_test)
+
+    # Accuracy
+    accuracy = model.score(X_test, y_test)
+    results.append([accuracy])
+    names.append(name)
+    print()
+    print(f"{name}: Accuracy: {accuracy:.3f}")
+    print()
+
+    # Classification report
+    print(f"Classification Report for {name}:\n", classification_report(y_test, y_pred))
+    print()
+
+    # Confusion matrix
+    cm = confusion_matrix(y_test, y_pred)
+    plt.figure(figsize=(6, 4))
+    sns.heatmap(cm, annot=True, fmt="d", cmap='Blues', xticklabels=['Class 0 = Less Chance of Heart Attack', 'Class 1 = High Chance of Heart Attack'], yticklabels=['Class 0 = Less Chance of Heart Attack', 'Class 1 = High Chance of Heart Attack'])
+    plt.title(f'Confusion Matrix for {name}')
+    plt.xlabel('Predicted')
+    plt.ylabel('Actual')
+    plt.show()
+    print()
+
